@@ -9,6 +9,10 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import { Toaster } from "@/components/ui/sonner";
+import { useEffect } from "react";
+import { useAuthStore } from "@/stores/auth-store";
+import { useUIStore } from "@/stores/ui-store";
 
 function NotFoundComponent() {
   return (
@@ -129,8 +133,11 @@ function RootComponent() {
 }
 
 function BootstrapProviders() {
-  // Hydrate auth + theme from localStorage on mount.
-  // Importing here keeps __root SSR-safe: stores guard window access.
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  return <ClientHydrate />;
+  const hydrateAuth = useAuthStore((s) => s.hydrate);
+  const hydrateUI = useUIStore((s) => s.hydrate);
+  useEffect(() => {
+    hydrateAuth();
+    hydrateUI();
+  }, [hydrateAuth, hydrateUI]);
+  return null;
 }
