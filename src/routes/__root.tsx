@@ -9,6 +9,10 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import { Toaster } from "@/components/ui/sonner";
+import { useEffect } from "react";
+import { useAuthStore } from "@/stores/auth-store";
+import { useUIStore } from "@/stores/ui-store";
 
 function NotFoundComponent() {
   return (
@@ -72,11 +76,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Lreturns — Returns, Reimagined." },
+      { name: "description", content: "Lreturns is the smartest way to manage product returns at scale." },
+      { name: "author", content: "Lreturns" },
+      { property: "og:title", content: "Lreturns — Returns, Reimagined." },
+      { property: "og:description", content: "The smartest way to manage product returns at scale." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
@@ -85,6 +89,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: appCss,
+      },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap",
+      },
+      {
+        rel: "icon",
+        href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%94%84%3C/text%3E%3C/svg%3E",
       },
     ],
   }),
@@ -113,7 +125,19 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <BootstrapProviders />
       <Outlet />
+      <Toaster richColors position="top-right" />
     </QueryClientProvider>
   );
+}
+
+function BootstrapProviders() {
+  const hydrateAuth = useAuthStore((s) => s.hydrate);
+  const hydrateUI = useUIStore((s) => s.hydrate);
+  useEffect(() => {
+    hydrateAuth();
+    hydrateUI();
+  }, [hydrateAuth, hydrateUI]);
+  return null;
 }
