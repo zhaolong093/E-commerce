@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppReturnsRouteImport } from './routes/_app/returns'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppReturnsIdRouteImport } from './routes/_app/returns.$id'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -39,18 +40,25 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const AppReturnsIdRoute = AppReturnsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppReturnsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/dashboard': typeof AppDashboardRoute
-  '/returns': typeof AppReturnsRoute
+  '/returns': typeof AppReturnsRouteWithChildren
+  '/returns/$id': typeof AppReturnsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/dashboard': typeof AppDashboardRoute
-  '/returns': typeof AppReturnsRoute
+  '/returns': typeof AppReturnsRouteWithChildren
+  '/returns/$id': typeof AppReturnsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -58,13 +66,14 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/dashboard': typeof AppDashboardRoute
-  '/_app/returns': typeof AppReturnsRoute
+  '/_app/returns': typeof AppReturnsRouteWithChildren
+  '/_app/returns/$id': typeof AppReturnsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/dashboard' | '/returns'
+  fullPaths: '/' | '/login' | '/dashboard' | '/returns' | '/returns/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/dashboard' | '/returns'
+  to: '/' | '/login' | '/dashboard' | '/returns' | '/returns/$id'
   id:
     | '__root__'
     | '/'
@@ -72,6 +81,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/dashboard'
     | '/_app/returns'
+    | '/_app/returns/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,17 +127,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/returns/$id': {
+      id: '/_app/returns/$id'
+      path: '/$id'
+      fullPath: '/returns/$id'
+      preLoaderRoute: typeof AppReturnsIdRouteImport
+      parentRoute: typeof AppReturnsRoute
+    }
   }
 }
 
+interface AppReturnsRouteChildren {
+  AppReturnsIdRoute: typeof AppReturnsIdRoute
+}
+
+const AppReturnsRouteChildren: AppReturnsRouteChildren = {
+  AppReturnsIdRoute: AppReturnsIdRoute,
+}
+
+const AppReturnsRouteWithChildren = AppReturnsRoute._addFileChildren(
+  AppReturnsRouteChildren,
+)
+
 interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
-  AppReturnsRoute: typeof AppReturnsRoute
+  AppReturnsRoute: typeof AppReturnsRouteWithChildren
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
-  AppReturnsRoute: AppReturnsRoute,
+  AppReturnsRoute: AppReturnsRouteWithChildren,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
