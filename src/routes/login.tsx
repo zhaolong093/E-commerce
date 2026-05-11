@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/brand/Logo";
 import { useAuthStore } from "@/stores/auth-store";
+import { useUserStore } from "@/stores/user-store";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Sign in — Lreturns" }] }),
@@ -25,6 +26,7 @@ function LoginPage() {
   const login = useAuthStore((s) => s.login);
   const isAuth = useAuthStore((s) => s.isAuthenticated);
   const hydrate = useAuthStore((s) => s.hydrate);
+  const addUser = useUserStore((s) => s.addUser);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,9 +38,10 @@ function LoginPage() {
     hydrate();
   }, [hydrate]);
 
+  const role = useAuthStore((s) => s.user?.role);
   useEffect(() => {
-    if (isAuth) navigate({ to: "/dashboard" });
-  }, [isAuth, navigate]);
+    if (isAuth) navigate({ to: role === "customer" ? "/store" : "/dashboard" });
+  }, [isAuth, role, navigate]);
 
   function validate(field?: "email" | "password") {
     const result = schema.safeParse({ email, password });
@@ -62,9 +65,11 @@ function LoginPage() {
     // [BACKEND HOOK] POST /api/auth/login { email, password }
     await new Promise((r) => setTimeout(r, 700));
     try {
-      login(email);
-      toast.success("Welcome back!");
-      navigate({ to: "/dashboard" });
+      const user = login(email);
+      addUser(user); 
+      toast.success(`Welcome back, ${user.name}!`);
+      const dest = user.role === "customer" ? "/store" : "/dashboard";
+      navigate({ to: dest });
     } catch {
       toast.error("Invalid email or password. Please try again.");
     } finally {
@@ -195,7 +200,12 @@ function LoginPage() {
             </div>
 
             <p className="pt-2 text-center text-xs text-muted-foreground">
-              Don't have an account? Contact your administrator.
+              Don't have an account?{" "}
+              <a href="/register" className="font-medium text-primary hover:underline">
+                Create one
+              </a>
+              {" . "}
+              <a href="/store" className="font-medium text-primary hover:underline">Browse as guest</a>
             </p>
           </form>
         </div>

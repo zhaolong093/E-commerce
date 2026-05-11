@@ -5,7 +5,6 @@ import {
   Users,
   Package,
   BarChart3,
-  Settings,
   HelpCircle,
   PanelLeftClose,
   PanelLeft,
@@ -19,10 +18,9 @@ import { Avatar } from "@/components/common/Avatar";
 const items = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/returns",   label: "Returns",   icon: RotateCcw },
-  { to: "/customers", label: "Customers", icon: Users },
+  { to: "/customers",  label: "Customers", icon: Users }, 
   { to: "/products",  label: "Products",  icon: Package },
   { to: "/reports",   label: "Reports",   icon: BarChart3 },
-  { to: "/settings",  label: "Settings",  icon: Settings },
 ] as const;
 
 export function AppSidebar() {

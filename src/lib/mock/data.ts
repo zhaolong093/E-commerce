@@ -71,6 +71,12 @@ function daysAgo(d: number) {
   return date.toISOString();
 }
 
+function minsAgo(m: number) {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - m);
+  return d.toISOString();
+}
+
 export const customers: Customer[] = Array.from({ length: 36 }).map((_, i) => {
   const first = firstNames[i % firstNames.length];
   const last = lastNames[(i * 3) % lastNames.length];
@@ -137,11 +143,7 @@ export const activity: ActivityEvent[] = [
   { id: "a6", type: "approved", message: "Jordan approved return #RTN-00276", ts: minsAgo(310) },
 ];
 
-function minsAgo(m: number) {
-  const d = new Date();
-  d.setMinutes(d.getMinutes() - m);
-  return d.toISOString();
-}
+
 
 export const notifications: AppNotification[] = [
   { id: "n1", type: "new", message: "New return submitted: #RTN-00290", ts: minsAgo(5), read: false },

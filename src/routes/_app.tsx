@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppSidebar, MobileTabBar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
@@ -14,6 +14,7 @@ export const Route = createFileRoute("/_app")({
 function AppShell() {
   const navigate = useNavigate();
   const isAuth = useAuthStore((s) => s.isAuthenticated);
+  const role = useAuthStore((s) => s.user?.role); 
   const hydrate = useAuthStore((s) => s.hydrate);
   const [ready, setReady] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -23,11 +24,13 @@ function AppShell() {
     setReady(true);
   }, [hydrate]);
 
-  useEffect(() => {
-    if (ready && !isAuth) navigate({ to: "/login" });
-  }, [ready, isAuth, navigate]);
-
   if (!ready) return <div className="min-h-screen bg-background" />;
+  if (!isAuth) { navigate({ to: "/login" }); return null; }
+  if (ready && isAuth && role === "customer") {
+    navigate({ to: "/store" });
+    return null;
+  }
+
 
   return (
     <div className="flex min-h-screen w-full bg-background">

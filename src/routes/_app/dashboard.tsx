@@ -4,9 +4,7 @@ import { format, formatDistanceToNow } from "date-fns";
 import { CheckCircle2, Clock, DollarSign, Plus, RotateCcw, TrendingUp, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue,} from "@/components/ui/select";
 import { KpiCard } from "@/components/common/KpiCard";
 import { PageHeader } from "@/components/common/PageHeader";
 import { StatusBadge, ReasonBadge } from "@/components/common/StatusBadge";
@@ -16,6 +14,9 @@ import { DonutChart } from "@/components/charts/Charts";
 import { activity, reasonsBreakdown, returns } from "@/lib/mock/data";
 import type { ReturnStatus } from "@/lib/mock/types";
 import { toast } from "sonner";
+import { useOrderStore } from "@/stores/order-store";
+import { ShoppingBag } from "lucide-react";
+
 
 export const Route = createFileRoute("/_app/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Lreturns" }] }),
@@ -43,7 +44,9 @@ function DashboardPage() {
     .slice(0, 8);
 
   const pending = returns.filter((r) => r.status === "pending").slice(0, 5);
+  const orders = useOrderStore((s) => s.orders);
   const colors = ["var(--primary)", "var(--info)", "var(--success)", "var(--warning)", "var(--destructive)"];
+  
 
   return (
     <div className="space-y-6">
@@ -180,6 +183,45 @@ function DashboardPage() {
                 </li>
               ))}
             </ul>
+          </div>
+          {/* Recent Orders from customers */}
+          <div className="rounded-xl border bg-card p-5 shadow-sm">
+            <div className="mb-3 flex items-center justify-between">
+              <div>
+                <h3 className="font-display text-base font-semibold">Customer Orders</h3>
+                <p className="text-xs text-muted-foreground">{orders.length} order{orders.length !== 1 ? "s" : ""} placed</p>
+              </div>
+              <ShoppingBag className="h-4 w-4 text-muted-foreground" />
+            </div>
+            {orders.length === 0 ? (
+              <p className="py-4 text-center text-sm text-muted-foreground">No orders yet.</p>
+            ) : (
+              <ul className="max-h-72 space-y-3 overflow-auto pr-1">
+                {orders.slice(0, 8).map((o) => (
+                  <li key={o.id} className="rounded-lg border p-3 text-sm space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-mono text-[11px] text-primary font-bold">{o.id}</div>
+                        <div className="font-medium">{o.customerName}</div>
+                        <div className="text-xs text-muted-foreground">{o.customerEmail}</div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="font-bold">${o.total.toFixed(2)}</div>
+                        <div className="text-xs text-muted-foreground">{o.items.reduce((s, i) => s + i.qty, 0)} item{o.items.reduce((s, i) => s + i.qty, 0) !== 1 ? "s" : ""}</div>
+                      </div>
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {o.address.city}, {o.address.state} · {formatDistanceToNow(new Date(o.placedAt), { addSuffix: true })}
+                    </div>
+                    <div className="flex flex-wrap gap-1 pt-1">
+                      {o.items.map((i) => (
+                        <span key={i.id} className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">{i.name} ×{i.qty}</span>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </aside>
       </div>
